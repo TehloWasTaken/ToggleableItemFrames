@@ -1,70 +1,35 @@
-> **This is an unofficial fork.** It continues [Toggle Item Frames](https://modrinth.com/mod/toggle-item-frames) by [lamaprogramer](https://modrinth.com/user/lamaprogramer), which currently stops at Minecraft 1.21.10. The idea, the original code and the icon are all theirs. I only keep the mod working on newer versions. Please report problems with this fork [here](https://github.com/TehloWasTaken/ToggleableItemFrames/issues), not to the original author.
+<div align="center">
+  <img src="https://img.shields.io/badge/Mod_Loader-Fabric-black?style=for-the-badge&labelColor=black&color=%231bd96a" title="Mod Loader" alt="Mod Loader: Fabric">
+  <img src="https://img.shields.io/badge/Game_Versions-26.1_--_26.4-black?style=for-the-badge&labelColor=black&color=%231bd96a" title="Game Versions" alt="Game Versions: 26.1 - 26.4">
+</div>
 
-# Toggle Item Frames Continued
+<div align="center">
+  <h1>⚠️ This is an unofficial fork ⚠️</h1>
+  <h3>All credit for this mod goes to the original creator, <a href="https://modrinth.com/user/lamaprogramer">lamaprogramer</a>.</h3>
+  <p>The original stops at Minecraft 1.21.10. This fork only keeps it working on newer versions.<br>Please report issues with the button below, <b>not</b> to the original creator.</p>
+  <a href="https://modrinth.com/mod/toggle-item-frames"><img src="https://img.shields.io/badge/Original_Mod-Toggle_Item_Frames-black?style=for-the-badge&labelColor=black&color=%23ff9800" alt="Original mod: Toggle Item Frames"></a>
+  <a href="https://github.com/TehloWasTaken/ToggleableItemFrames/issues"><img src="https://img.shields.io/badge/Fork_Issues-Report_Here-black?style=for-the-badge&labelColor=black&color=%23ff9800" alt="Report issues with this fork"></a>
+</div>
 
-Make item frames invisible, or visible again, without commands.
+<div align="center">
+  <h1>Description</h1>
+</div>
 
-## Features
+This mod makes item frames easier to build with by allowing you to toggle the visibility of item frames! This is normally possible only through commands, however this mod provides an easier, more survival-friendly, method of creating and managing invisible item frames.
 
-- **Toggle a frame:** sneak + right-click it with an empty hand. *(Needs the mod on the server, or singleplayer.)*
-- **Find hidden frames:** hold an item frame or glow item frame to see every invisible frame around you. *(Needs the mod on the client.)*
-- **Servers without the mod:** all item frames look invisible to you by default. You can turn this off. *(Needs the mod on the client.)*
+### As a side note:
+As this mod is just an interface for vanilla features, if you want your invisible item frames to go back to normal **after** the mod is uninstalled, you'll have to use this command:
 
-Players without the mod can still join a server that has it, and can toggle frames there too.
+`/execute as @e[type=item_frame] run data merge entity @s {Invisible:0b}`
 
-## Requirements
+This will make all item frames in the loaded area visible again. For glow item frames, use `glow_item_frame` instead.
 
-- Minecraft Java Edition 26.1 to 26.4, one file for all of them
-- Fabric Loader 0.19.0 or newer, and [Fabric API](https://modrinth.com/mod/fabric-api)
-- Optional: [Mod Menu](https://modrinth.com/mod/modmenu) for the settings screen
+<div align="center">
+  <h1>Features</h1>
+</div>
 
-## Settings
+- Toggle item frame visibility by sneak + right-click with an empty hand. (Server Only)
 
-Change these in Mod Menu or in `config/toggleableitemframes.json`:
+- Hold an item frame to make surrounding item frames visible. (Client Only)
 
-| Setting | Default | What it does |
-|---|---|---|
-| `showInvisibleFramesWhenHeld` | `true` | Shows invisible frames while you hold an item frame |
-| `invisibleIfNotSupportedByServer` | `true` | Hides all frames on servers without the mod |
-
-## Switching from the original
-
-Remove the original jar and add this one. Don't install both: they use the same mod ID. Your settings and invisible frames are kept.
-
-## Removing the mod
-
-Invisible frames stay invisible, because that is a vanilla feature. To show all frames in loaded chunks again, run:
-
-```
-/execute as @e[type=item_frame] run data merge entity @s {Invisible:0b}
-/execute as @e[type=glow_item_frame] run data merge entity @s {Invisible:0b}
-```
-
-## Changes from the original
-
-- Works on Minecraft 26.1 to 26.4
-- The client and server no longer need exactly the same mod version
-- The two settings now work independently of each other
-- A damaged or empty config file falls back to the defaults
-- Simpler settings screen
-
-## Credits
-
-- **Original mod, code and icon:** lamaprogramer / Iamaprogrammer ([Modrinth](https://modrinth.com/mod/toggle-item-frames), [GitHub](https://github.com/lamaprogramer/ToggleableItemFrames))
-- **Fork maintainer:** TehloWasTaken ([GitHub](https://github.com/TehloWasTaken/ToggleableItemFrames))
-
-Released under the MIT License, the same as the original.
-
-## Building
-
-Needs Java 25. The jar ends up in `build/libs`.
-
-```
-./gradlew build
-```
-
-The mod is compiled against the oldest supported version. To run the game tests on a newer one:
-
-```
-./gradlew runGameTest -Pminecraft_version=26.4 -Pfabric_version=0.169.4+26.4
-```
+- All item frames will be invisible by default on servers without the mod, this can be changed via config. (Client Only)
