@@ -3,17 +3,19 @@
   "id": "toggleableitemframes",
   "version": "${version}",
 
-  "name": "Toggleable Item Frames",
-  "description": "Allows you to easily toggle item frames to be invisible.",
+  "name": "Toggle Item Frames Continued",
+  "description": "Allows you to easily toggle item frames to be invisible. An unofficial continuation of Toggle Item Frames by Iamaprogrammer.",
   "authors": [
-    "Iamaprogrammer"
+    "Iamaprogrammer (original author)",
+    "TehloWasTaken (fork maintainer)"
   ],
   "contact": {
-    "homepage": "https://www.curseforge.com/minecraft/mc-mods/toggle-item-frames",
-    "sources": "https://github.com/lamaprogramer/ToggleableItemFrames"
+    "homepage": "https://github.com/TehloWasTaken/ToggleableItemFrames",
+    "sources": "https://github.com/TehloWasTaken/ToggleableItemFrames",
+    "issues": "https://github.com/TehloWasTaken/ToggleableItemFrames/issues"
   },
 
-  "license": "MIT License",
+  "license": "MIT",
   "icon": "assets/toggleableitemframes/icon.png",
 
   "environment": "*",
@@ -33,11 +35,12 @@
   ],
 
   "depends": {
-    "fabricloader": ">=0.15.0",
-    "fabric": "*",
-    "minecraft": [
-      ">=1.21.6"
-    ],
-    "java": ">=21"
+    "fabricloader": ">=0.19.0",
+    "fabric-api": "*",
+    "minecraft": ">=26.1- <26.5-",
+    "java": ">=25"
+  },
+  "suggests": {
+    "modmenu": "*"
   }
 }

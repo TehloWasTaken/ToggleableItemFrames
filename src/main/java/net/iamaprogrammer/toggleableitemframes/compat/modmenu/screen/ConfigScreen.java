@@ -1,144 +1,70 @@
 package net.iamaprogrammer.toggleableitemframes.compat.modmenu.screen;
 
-import net.iamaprogrammer.toggleableitemframes.ToggleableItemFrames;
-import net.iamaprogrammer.toggleableitemframes.compat.modmenu.widgets.IntSliderWidget;
-import net.iamaprogrammer.toggleableitemframes.config.core.Config;
+import net.iamaprogrammer.toggleableitemframes.ToggleableItemFramesClient;
+import net.iamaprogrammer.toggleableitemframes.config.CoreConfig;
 import net.iamaprogrammer.toggleableitemframes.config.core.ConfigUtil;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.ClickableWidget;
-import net.minecraft.client.gui.widget.CyclingButtonWidget;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.ColorHelper;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
-
-public class ConfigScreen<C extends Config> extends Screen {
-    private static final int MARGIN_TOP = 10;
-    private static final int SPACE_FOR_TEXT = 10;
+public class ConfigScreen extends Screen {
+    private static final int OPTION_WIDTH = 310;
     private static final int BUTTON_HEIGHT = 20;
-    private static final int BUTTON_WIDTH = 150;
+    private static final int SPACING = 10;
 
-    private final Screen parentScreen;
-    private final SaveCallback<C> saveCallback;
-    private final C config;
-    private final Class<C> configClass;
-    private final List<ConfigItem> widgets;
+    private final Screen parent;
+    private final CycleButton<Boolean> showWhenHeld;
+    private final CycleButton<Boolean> invisibleOnUnsupportedServers;
+    private final Button cancelButton;
+    private final Button saveButton;
 
-    protected ConfigScreen(Screen parentScreen, SaveCallback<C> saveCallback, C config, Class<C> configClass, Text title, List<ConfigItem> widgets) {
-        super(title);
-        this.parentScreen = parentScreen;
-        this.saveCallback = saveCallback;
-        this.config = config;
-        this.configClass = configClass;
-        this.widgets = widgets;
+    public ConfigScreen(Screen parent) {
+        super(Component.translatable("toggleableitemframes.option.title"));
+        this.parent = parent;
+
+        CoreConfig config = ToggleableItemFramesClient.config;
+        this.showWhenHeld = option("toggleableitemframes.option.desc.showinvisibleframeswhenheld",
+                config.shouldShowInvisibleFramesWhenHeld());
+        this.invisibleOnUnsupportedServers = option("toggleableitemframes.option.desc.invonunsuportedservers",
+                config.isInvisibleIfNotSupportedByServer());
+        this.cancelButton = Button.builder(Component.translatable("toggleableitemframes.option.cancel"),
+                button -> this.onClose()).build();
+        this.saveButton = Button.builder(Component.translatable("toggleableitemframes.option.save"),
+                button -> this.saveAndClose()).build();
+    }
+
+    private static CycleButton<Boolean> option(String translationKey, boolean value) {
+        return CycleButton.onOffBuilder(value)
+                .create(0, 0, OPTION_WIDTH, BUTTON_HEIGHT, Component.translatable(translationKey));
     }
 
     @Override
     protected void init() {
-        super.init();
-        this.addDrawableChild(this.saveButton());
-        this.addDrawableChild(this.cancelButton());
-        for (int i = 0; i < this.widgets.size(); i++) {
-            ConfigItem configItem = this.widgets.get(i);
-            ClickableWidget widget = configItem.getWidget();
+        int left = (this.width - OPTION_WIDTH) / 2;
+        int bottom = this.height - BUTTON_HEIGHT - SPACING;
 
-            int posX = (this.width/2) - (BUTTON_WIDTH/2);
-            int posY = ((BUTTON_HEIGHT*2) * i) + SPACE_FOR_TEXT + MARGIN_TOP;
-            widget.setPosition(posX, posY);
-            this.addDrawableChild(widget);
+        this.showWhenHeld.setPosition(left, SPACING * 2);
+        this.invisibleOnUnsupportedServers.setPosition(left, SPACING * 3 + BUTTON_HEIGHT);
+        this.cancelButton.setPosition(left, bottom);
+        this.saveButton.setPosition(left + OPTION_WIDTH - this.saveButton.getWidth(), bottom);
+
+        this.addRenderableWidget(this.showWhenHeld);
+        this.addRenderableWidget(this.invisibleOnUnsupportedServers);
+        this.addRenderableWidget(this.cancelButton);
+        this.addRenderableWidget(this.saveButton);
+    }
+
+    private void saveAndClose() {
+        CoreConfig config = new CoreConfig(this.showWhenHeld.getValue(), this.invisibleOnUnsupportedServers.getValue());
+        if (ConfigUtil.save(config)) {
+            ToggleableItemFramesClient.config = config;
         }
+        this.onClose();
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        for (int i = 0; i < this.widgets.size(); i++) {
-
-            int posX = (this.width/2) - (BUTTON_WIDTH/2);
-            int posY = ((BUTTON_HEIGHT*2) * i) + MARGIN_TOP;
-
-            Text text = this.widgets.get(i).getLabel();
-            context.drawText(this.textRenderer, text, posX, posY, ColorHelper.getWhite(1.0f), true);
-        }
-        super.render(context, mouseX, mouseY, delta);
-    }
-
-    private ButtonWidget saveButton() {
-        return ButtonWidget.builder(Text.translatable("toggleableitemframes.option.save"), button -> {
-            this.closeScreen();
-            if (!ConfigUtil.save(this.config)) {
-                ToggleableItemFrames.LOGGER.error("Could not save config.");
-            } else {
-                Path path = Path.of(ConfigUtil.CONFIG_PATH.toString(), this.config.fileName()+".json");
-                this.saveCallback.onSave(ConfigUtil.load(path, this.configClass));
-            }
-        }).size(BUTTON_WIDTH, BUTTON_HEIGHT).position((((this.width/2) - BUTTON_WIDTH) / 2) + (this.width/2), this.height-BUTTON_HEIGHT).build();
-    }
-
-    private ButtonWidget cancelButton() {
-        return ButtonWidget.builder(Text.translatable("toggleableitemframes.option.cancel"),
-                button -> this.closeScreen()
-        ).size(BUTTON_WIDTH, BUTTON_HEIGHT).position(((this.width/2) - BUTTON_WIDTH) / 2, this.height-BUTTON_HEIGHT).build();
-    }
-    private void closeScreen() {
-        this.close();
-        MinecraftClient.getInstance().setScreen(this.parentScreen);
-    }
-    public static <C extends Config> Builder<C> builder(Screen parentScreen, C config, Class<C> configClass, SaveCallback<C> saveCallback) {
-        return new Builder<>(parentScreen, config, configClass, saveCallback);
-    }
-
-    public static class Builder<C extends Config> {
-        private final Screen parentScreen;
-        private final C config;
-        private final Class<C> configClass;
-        private final SaveCallback<C> saveCallback;
-        private final List<ConfigItem> widgets = new ArrayList<>();
-
-        public Builder(Screen parentScreen, C config, Class<C> configClass, SaveCallback<C> saveCallback) {
-            this.parentScreen = parentScreen;
-            this.config = config;
-            this.configClass = configClass;
-            this.saveCallback = saveCallback;
-        }
-
-        public ConfigScreen<C> build() {
-            return new ConfigScreen<>(this.parentScreen, this.saveCallback, this.config, this.configClass, Text.literal("Config"), this.widgets);
-        }
-
-        public <T> Builder<C> addCyclingButtonWidget(Text desc, List<T> values, UpdateCallback<C, T> callback, LoadCallback<C, T> loadCallback) {
-            CyclingButtonWidget<T> widget = CyclingButtonWidget.<T>builder((val) -> Text.of(String.valueOf(val)))
-                    .values(values)
-                    .build(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, Text.translatable("toggleableitemframes.option.value"),
-                            (button, value) -> callback.modifyConfigCallback(this.config, value));
-            widget.setValue(loadCallback.onLoad(this.config));
-            this.widgets.add(new ConfigItem(desc, widget));
-            return this;
-        }
-
-        public Builder<C> addSliderWidget(Text desc, int min, int max, UpdateCallback<C, Integer> callback, LoadCallback<C, Integer> loadCallback) {
-            IntSliderWidget<C> widget = IntSliderWidget.builder(this.config)
-                    .setBounds(min, max)
-                    .setSize(BUTTON_WIDTH, BUTTON_HEIGHT)
-                    .defaultValue(loadCallback.onLoad(this.config))
-                    .build(callback);
-
-            this.widgets.add(new ConfigItem(desc, widget));
-            return this;
-        }
-    }
-
-    public interface UpdateCallback<C, T> {
-        void modifyConfigCallback(C config, T value);
-    }
-    public interface LoadCallback<C, T> {
-        T onLoad(C config);
-    }
-    public interface SaveCallback<C> {
-        void onSave(C config);
+    public void onClose() {
+        this.minecraft.setScreenAndShow(this.parent);
     }
 }
