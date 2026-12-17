@@ -1,5 +1,6 @@
+# Toggle Item Frames Continued
+
 <div align="center">
-  <h1>Toggle Item Frames Continued</h1>
   <p>Make item frames invisible, no commands needed.</p>
   <img src="https://img.shields.io/badge/Mod_Loader-Fabric-black?style=for-the-badge&labelColor=black&color=%231bd96a" title="Mod Loader" alt="Mod Loader: Fabric">
   <img src="https://img.shields.io/badge/Game_Versions-26.1_--_26.4-black?style=for-the-badge&labelColor=black&color=%231bd96a" title="Game Versions" alt="Game Versions: 26.1 - 26.4">
